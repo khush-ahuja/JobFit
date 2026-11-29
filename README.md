@@ -1,6 +1,8 @@
 # 🎯 JobFit: honest resume ↔ job-description matching
 
-![tests](https://github.com/khush-ahuja/JobFit/actions/workflows/tests.yml/badge.svg)
+![tests](https://github.com/khush-ahuja/JobFit/actions/workflows/tests.yml/badge.svg) [![Live demo](https://static.streamlit.io/badges/streamlit_badge_black_white.svg)](https://jobfit-khush.streamlit.app)
+
+**▶ Try it live: [jobfit-khush.streamlit.app](https://jobfit-khush.streamlit.app)** (one click runs it on a sample resume and job post; or paste your own)
 
 Paste a job post, upload your resume, and JobFit tells you how well you fit. For every requirement it shows **the exact resume line that proves it**, flags skills you only *listed* but never showed using, rewrites your bullets in the job's language, and plans how to close the gaps.
 
