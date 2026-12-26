@@ -72,7 +72,8 @@ def main():
             out = run(llm, resume, jd)
             sug = out.get("suggestions", {})
             rej = out.get("rejected", [])
-            runs.append({"score": out["score"]["total"], "rewrites_proposed": len(sug.get("rewrites", [])) + len(rej),
+            runs.append({"score": out["score"]["total"], "rewrites_proposed": len(sug.get("rewrites", [])) + len(rej)
+                         + sug.get("unchanged", 0),
                          "rewrites_blocked": len(rej), "latency_s": round(time.perf_counter() - t0, 2),
                          "calls": llm.calls, "tokens": llm.tokens})
             blocked_rows += [{"jd": jd_path, "run": i, **r} for r in rej]
