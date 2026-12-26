@@ -38,7 +38,8 @@ SUGGEST = """Improve this resume for the job below WITHOUT inventing anything.
 Rules:
 - Only rephrase the candidate's existing bullets.
 - Never add tools, numbers, employers or results that are not in the original bullet.
-- Use the job's wording for things the candidate genuinely did.
+- Use the job's wording for things the candidate genuinely did, and lead with the result or the most relevant skill.
+- Skip a bullet if you can only change a word or two. Fewer, better rewrites are fine.
 - For gaps, do not write bullets; list them under "learn" with a concrete way to close each gap.
 
 Job title: {title}

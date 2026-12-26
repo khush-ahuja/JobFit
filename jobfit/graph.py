@@ -8,8 +8,10 @@
 - analyze    LLM hiring-manager view: strengths, gaps, verdict
 - suggest    LLM rewrites existing bullets in the job's language and plans how to close gaps
 - guard      deterministic: rejects rewrites that claim more than the original bullet (jobfit/guard.py)
+              and drops the ones that change almost nothing
 """
 import re
+from difflib import SequenceMatcher
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
@@ -22,6 +24,16 @@ from jobfit.skills import SKILLS, extract_skills, normalise
 
 WEIGHTS = {"must": 0.60, "nice": 0.25, "years": 0.15}
 LISTED_CREDIT = 0.6  # skill only appears in a skills list, with no bullet showing it was used
+
+
+MIN_CHANGED_WORDS = 3  # swapping "using" for "with" is not a suggestion worth showing
+
+
+def words_changed(original: str, improved: str) -> int:
+    """Words added, removed or replaced, ignoring case and punctuation."""
+    a, b = (re.findall(r"[a-z0-9%+#]+", t.lower()) for t in (original, improved))
+    ops = SequenceMatcher(None, a, b, autojunk=False).get_opcodes()
+    return sum(max(i2 - i1, j2 - j1) for tag, i1, i2, j1, j2 in ops if tag != "equal")
 
 
 class FitState(TypedDict, total=False):
@@ -115,7 +127,7 @@ def build_graph(llm):
         return {"suggestions": {"rewrites": out.get("rewrites", []), "learn": out.get("learn", [])}}
 
     def guard(state: FitState):
-        kept, rejected = [], []
+        kept, rejected, unchanged = [], [], 0
         for rw in state["suggestions"]["rewrites"]:
             orig, new = rw.get("original", ""), rw.get("improved", "")
             if not orig or not new:
@@ -123,9 +135,12 @@ def build_graph(llm):
             reasons = fabrications(orig, new, state["resume"])
             if reasons:
                 rejected.append({**rw, "reason": "; ".join(reasons)})
+            elif words_changed(orig, new) < MIN_CHANGED_WORDS:
+                unchanged += 1
             else:
                 kept.append(rw)
-        return {"suggestions": {**state["suggestions"], "rewrites": kept}, "rejected": rejected}
+        return {"suggestions": {**state["suggestions"], "rewrites": kept, "unchanged": unchanged},
+                "rejected": rejected}
 
     g = StateGraph(FitState)
     for name, fn in [("extract_jd", extract_jd), ("extract_resume", extract_resume), ("match", match),
