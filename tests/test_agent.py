@@ -75,3 +75,16 @@ def test_parse_json_adds_a_closing_bracket_the_model_left_out():
     assert parse_json('[{"a": 1}, {"a": 2}]', None) == [{"a": 1}, {"a": 2}]
     assert parse_json("no json here", "default") == "default"
     assert parse_json('{"a": tru}', "default") == "default"
+
+
+def test_rewrites_that_change_almost_nothing_are_dropped(resume, jd):
+    bullet = "Deployed models as FastAPI services in Docker containers on AWS, serving 3,000 requests per day"
+    assert bullet in resume
+    better = "Served 3,000 requests per day by deploying models as FastAPI services in Docker on AWS"
+    r = run(ScriptedLLM(rewrites=[
+        {"original": bullet, "improved": bullet + "."},
+        {"original": bullet, "improved": bullet.replace("serving", "handling")},
+        {"original": bullet, "improved": better},
+    ]), resume, jd)
+    assert [x["improved"] for x in r["suggestions"]["rewrites"]] == [better]
+    assert r["suggestions"]["unchanged"] == 2 and r["rejected"] == []
