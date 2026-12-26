@@ -63,3 +63,15 @@ def test_report_renders(resume, jd):
     md = to_markdown(run(ScriptedLLM(), resume, jd))
     assert md.startswith("# JobFit report: GenAI Engineer")
     assert "❌ | LangGraph" in md and "Suggested bullet rewrites" in md and "blocked" in md
+
+
+def test_parse_json_adds_a_closing_bracket_the_model_left_out():
+    # gpt-oss-20b ends lists like this often; the plan is fine and used to be thrown away
+    from jobfit.llm import parse_json
+
+    reply = '{"skills": ["What is MCP?", "Why use \\"it\\" [now]?"}'
+    assert parse_json(reply, None) == {"skills": ["What is MCP?", 'Why use "it" [now]?']}
+    assert parse_json('{"a": {"b": [1, 2}}', None) == {"a": {"b": [1, 2]}}
+    assert parse_json('[{"a": 1}, {"a": 2}]', None) == [{"a": 1}, {"a": 2}]
+    assert parse_json("no json here", "default") == "default"
+    assert parse_json('{"a": tru}', "default") == "default"
