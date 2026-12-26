@@ -6,7 +6,7 @@
 
 Paste a job post, upload your resume, and JobFit tells you how well you fit. For every requirement it shows **the exact resume line that proves it**, flags skills you only *listed* but never showed using, rewrites your bullets in the job's language, and plans how to close the gaps.
 
-Most resume tools pad resumes with keywords you don't have. JobFit has a **fabrication guard**: any suggested rewrite that adds a tool, number or claim missing from your original bullet is automatically blocked.
+Most resume tools pad resumes with keywords you don't have. JobFit has a **fabrication guard**: deterministic checks that block a suggested rewrite when it claims more than your original bullet did. On 20 fabricated rewrites it had never seen, it blocked 14 ([how it was measured](#how-good-is-the-fabrication-guard)).
 
 ## How it works
 
@@ -29,7 +29,7 @@ flowchart LR
 | **Deterministic matching** | 40+ canonical skills with aliases (Qdrant/Pinecone → Vector Databases, k8s → Kubernetes); the same inputs always give the same score |
 | **Evidence** | Each matched requirement links to the bullet that proves it; skills seen only in a skills list count as 🟡 *listed* (partial credit) |
 | **Transparent score** | 60% must-have coverage + 25% nice-to-have + 15% years of experience |
-| **Fabrication guard** | Drops rewrites that add any skill or number not in the original bullet |
+| **Fabrication guard** | Drops rewrites that quote a bullet not in the resume, or add a skill, product, number, name, bigger role or new kind of outcome |
 
 ## Real-model run
 
@@ -41,8 +41,22 @@ flowchart LR
 | Computer Vision Engineer | 29, 29, 29 | 21 | 0 | 4 | 3,087 |
 
 - **Scores are reproducible.** The fit score is computed deterministically from the matched skills, so the LLM's run-to-run variation never changes it.
-- **The guard blocked nothing in this run.** With a strong model and a well-written resume, none of the 42 suggested rewrites added a skill, tool or number. The guard is a safety net for weaker models and thinner resumes, not a filter that fires on every run. Its blocking behaviour is covered by the offline tests.
+- **The guard blocked none of the 42 rewrites.** That run used its first version, which only compared skills and numbers. A guard that never fires is either unnecessary or blind, so it was tested directly (next section). It turned out to be mostly blind.
 - A typical run takes about 3 seconds. The Computer Vision runs averaged 22 seconds because they hit API rate limits and waited.
+
+## How good is the fabrication guard?
+
+[`eval/guard_eval.py`](eval/guard_eval.py) scores the guard on hand-labelled (original, rewrite) pairs: honest rephrasings, and rewrites that invent a number, a tool, seniority, impact, a client, or the "original" bullet itself. No LLM is involved, so it runs in CI.
+
+| | Fabricated, blocked | Honest, wrongly blocked |
+|---|---|---|
+| First version (skills + numbers), holdout | 5 / 20 | 2 / 12 |
+| **Current guard, holdout** | **14 / 20** | **2 / 12** |
+| Current guard, development set | 20 / 20 | 0 / 12 |
+
+The development cases were used while building the guard, so 20/20 says little. The holdout was written after the code was frozen, about a different resume, and scored once. The gap between the two rows is the honest estimate of how it does on text it wasn't built for.
+
+What still gets through, all from the holdout: "halving the time staff spend" and "in real time" (impact without a listed word), "highly scalable", a lower-case tool name ("oauth"), "drove the migration of all engineering teams", and numbers moved to a different claim (4,500 photos becoming 4,500 parcels). Those need meaning, not word lists: an entailment model is the natural next step, with this guard kept as the cheap first pass. Both sets are small and written by one person, so read the rates as rough.
 
 ## Quick start
 
@@ -72,12 +86,14 @@ Returns the score breakdown, per-requirement status with evidence, analysis, rew
 ```
 jobfit/
   graph.py    LangGraph pipeline: parallel extraction, match, analyze, suggest, guard
+  guard.py    fabrication guard: deterministic claim checks
   skills.py   canonical skill vocabulary, aliases, context-aware extraction
   parse.py    PDF/Markdown loading, evidence lines, years-of-experience parsing
   report.py   Markdown report
   prompts.py  all prompts
 cli.py · api.py · app.py
-samples/      fictional resume and two job descriptions
+samples/      fictional resumes and two job descriptions
+eval/         real-model run and the labelled guard evaluation
 tests/        offline tests with a scripted LLM (no API key needed)
 ```
 
