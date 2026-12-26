@@ -19,7 +19,7 @@ MAX_RUNS_PER_SESSION = 5  # protects the shared API quota on the public demo
 st.set_page_config(page_title="JobFit", page_icon="🎯", layout="wide")
 st.title("🎯 JobFit")
 st.caption("Score your resume against a job description, see the evidence, "
-           "and get rewrites that never invent anything. "
+           "and get rewrites checked for invented claims. "
            "[Code and evaluation on GitHub](https://github.com/khush-ahuja/JobFit)")
 
 st.session_state.setdefault("runs", 0)
