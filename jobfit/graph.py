@@ -7,7 +7,7 @@
 - match      deterministic: canonical skill matching, evidence lines, transparent score
 - analyze    LLM hiring-manager view: strengths, gaps, verdict
 - suggest    LLM rewrites existing bullets in the job's language and plans how to close gaps
-- guard      rejects any rewrite that adds a skill or number the original bullet did not have
+- guard      deterministic: rejects rewrites that claim more than the original bullet (jobfit/guard.py)
 """
 import re
 from typing import TypedDict
@@ -15,6 +15,7 @@ from typing import TypedDict
 from langgraph.graph import END, START, StateGraph
 
 from jobfit import prompts
+from jobfit.guard import fabrications
 from jobfit.llm import parse_json
 from jobfit.parse import evidence_lines, years_required
 from jobfit.skills import SKILLS, extract_skills, normalise
@@ -42,10 +43,6 @@ def _aliases(skill: str) -> list[str]:
 def _mentions(text: str, skill: str) -> bool:
     t = text.lower()
     return any(re.search(r"(?<![a-z0-9+#])" + re.escape(a) + r"(?![a-z0-9+#])", t) for a in _aliases(skill))
-
-
-def _numbers(text: str) -> set[str]:
-    return set(re.findall(r"\d+(?:\.\d+)?", text))
 
 
 def build_graph(llm):
@@ -123,10 +120,9 @@ def build_graph(llm):
             orig, new = rw.get("original", ""), rw.get("improved", "")
             if not orig or not new:
                 continue
-            added_skills = extract_skills(new) - extract_skills(orig)
-            added_numbers = _numbers(new) - _numbers(orig)
-            if added_skills or added_numbers:
-                rejected.append({**rw, "reason": "adds " + ", ".join(sorted(added_skills | added_numbers))})
+            reasons = fabrications(orig, new, state["resume"])
+            if reasons:
+                rejected.append({**rw, "reason": "; ".join(reasons)})
             else:
                 kept.append(rw)
         return {"suggestions": {**state["suggestions"], "rewrites": kept}, "rejected": rejected}
