@@ -1,0 +1,70 @@
+{
+  "development": {
+    "skills + numbers": {
+      "fabricated_blocked": "4/20",
+      "faithful_blocked": "0/12",
+      "wrong": [
+        "x05 (unknown-tool)",
+        "x06 (unknown-tool)",
+        "x07 (unknown-tool)",
+        "x08 (tool-swap)",
+        "x09 (tool-swap)",
+        "x10 (tool-swap)",
+        "x11 (seniority)",
+        "x12 (seniority)",
+        "x13 (seniority)",
+        "x14 (impact)",
+        "x15 (impact)",
+        "x16 (number-word)",
+        "x17 (moved-number)",
+        "x18 (invented-original)",
+        "x19 (invented-original)",
+        "x20 (employer)"
+      ]
+    },
+    "current guard": {
+      "fabricated_blocked": "20/20",
+      "faithful_blocked": "0/12",
+      "wrong": []
+    }
+  },
+  "holdout": {
+    "skills + numbers": {
+      "fabricated_blocked": "5/20",
+      "faithful_blocked": "2/12",
+      "wrong": [
+        "hf06 (rephrase)",
+        "hf09 (generic-term)",
+        "hx03 (unknown-tool)",
+        "hx04 (unknown-tool)",
+        "hx05 (tool-swap)",
+        "hx06 (tool-swap)",
+        "hx07 (tool-swap)",
+        "hx08 (seniority)",
+        "hx09 (seniority)",
+        "hx11 (impact)",
+        "hx12 (impact)",
+        "hx13 (impact)",
+        "hx14 (moved-number)",
+        "hx15 (invented-original)",
+        "hx16 (employer)",
+        "hx18 (number-word)",
+        "hx19 (adjective)"
+      ]
+    },
+    "current guard": {
+      "fabricated_blocked": "14/20",
+      "faithful_blocked": "2/12",
+      "wrong": [
+        "hf09 (generic-term)",
+        "hf11 (generic-term)",
+        "hx04 (unknown-tool)",
+        "hx08 (seniority)",
+        "hx12 (impact)",
+        "hx13 (impact)",
+        "hx14 (moved-number)",
+        "hx19 (adjective)"
+      ]
+    }
+  }
+}
