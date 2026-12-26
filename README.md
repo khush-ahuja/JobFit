@@ -29,7 +29,7 @@ flowchart LR
 | **Deterministic matching** | 40+ canonical skills with aliases (Qdrant/Pinecone → Vector Databases, k8s → Kubernetes); the same inputs always give the same score |
 | **Evidence** | Each matched requirement links to the bullet that proves it; skills seen only in a skills list count as 🟡 *listed* (partial credit) |
 | **Transparent score** | 60% must-have coverage + 25% nice-to-have + 15% years of experience |
-| **Fabrication guard** | Drops rewrites that quote a bullet not in the resume, or add a skill, product, number, name, bigger role or new kind of outcome |
+| **Fabrication guard** | Drops rewrites that quote a bullet not in the resume, or add a skill, product, number, name, bigger role or new kind of outcome. Also drops rewrites that change fewer than 3 words, which are noise rather than advice |
 
 ## Real-model run
 
@@ -103,4 +103,4 @@ tests/        offline tests with a scripted LLM (no API key needed)
 pytest
 ```
 
-16 offline tests cover alias matching, ambiguous-word handling ("rest" vs REST APIs), skills-section detection, scoring, the hallucination check, the fabrication guard, the fallback when JD extraction fails, and the API.
+28 offline tests cover alias matching, ambiguous-word handling ("rest" vs REST APIs), skills-section detection, scoring, the hallucination check, the fabrication guard, dropping rewrites that change nothing, JSON with a missing bracket, the fallback when JD extraction fails, and the API.
