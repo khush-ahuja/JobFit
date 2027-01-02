@@ -26,7 +26,7 @@ flowchart LR
 |---|---|
 | **Parallel extraction** | Two LangGraph branches structure the JD and the resume at the same time |
 | **Hallucination check** | Skills the LLM claims are kept only if they literally appear in the resume |
-| **Deterministic matching** | 40+ canonical skills with aliases (Qdrant/Pinecone → Vector Databases, k8s → Kubernetes); the same inputs always give the same score |
+| **Deterministic matching** | 40+ canonical skills with aliases (Qdrant/Pinecone → Vector Databases, k8s → Kubernetes); the same extracted requirements always give the same score |
 | **Evidence** | Each matched requirement links to the bullet that proves it; skills seen only in a skills list count as 🟡 *listed* (partial credit) |
 | **Transparent score** | 60% must-have coverage + 25% nice-to-have + 15% years of experience |
 | **Fabrication guard** | Drops rewrites that quote a bullet not in the resume, or add a skill, product, number, name, bigger role or new kind of outcome. Also drops rewrites that change fewer than 3 words, which are noise rather than advice |
@@ -40,7 +40,7 @@ flowchart LR
 | GenAI Engineer | 97, 97, 97 | 21 | 0 | 4 | 2,842 |
 | Computer Vision Engineer | 29, 29, 29 | 21 | 0 | 4 | 3,087 |
 
-- **Scores are reproducible.** The fit score is computed deterministically from the matched skills, so the LLM's run-to-run variation never changes it.
+- **Scoring is deterministic; reading the job post is not.** The same extracted requirements always give the same score, and these runs agreed. The model can still pull different requirements from the same post: a later demo run on the GenAI job scored 88, because the model listed "LLMs" as a must-have and the matcher did not count RAG and LangChain work as evidence of it. It now does.
 - **The guard blocked none of the 42 rewrites.** That run used its first version, which only compared skills and numbers. A guard that never fires is either unnecessary or blind, so it was tested directly (next section). It turned out to be mostly blind.
 - A typical run takes about 3 seconds. The Computer Vision runs averaged 22 seconds because they hit API rate limits and waited.
 
@@ -103,4 +103,4 @@ tests/        offline tests with a scripted LLM (no API key needed)
 pytest
 ```
 
-28 offline tests cover alias matching, ambiguous-word handling ("rest" vs REST APIs), skills-section detection, scoring, the hallucination check, the fabrication guard, dropping rewrites that change nothing, JSON with a missing bracket, the fallback when JD extraction fails, and the API.
+30 offline tests cover alias matching, ambiguous-word handling ("rest" vs REST APIs), skills-section detection, scoring, the hallucination check, the fabrication guard, dropping rewrites that change nothing, JSON with a missing bracket, the fallback when JD extraction fails, and the API.
