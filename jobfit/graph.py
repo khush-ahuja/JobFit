@@ -20,7 +20,7 @@ from jobfit import prompts
 from jobfit.guard import fabrications
 from jobfit.llm import parse_json
 from jobfit.parse import evidence_lines, years_required
-from jobfit.skills import SKILLS, extract_skills, normalise
+from jobfit.skills import IMPLIED_BY, SKILLS, extract_skills, normalise
 
 WEIGHTS = {"must": 0.60, "nice": 0.25, "years": 0.15}
 LISTED_CREDIT = 0.6  # skill only appears in a skills list, with no bullet showing it was used
@@ -88,10 +88,12 @@ def build_graph(llm):
         reqs = []
         for kind in ("must_have", "nice_to_have"):
             for skill in state["job"][kind]:
-                ev = next((ln for ln in lines if _mentions(ln, skill)), None)
-                if skill in have and ev:
+                names = [skill, *IMPLIED_BY.get(skill, [])]
+                ev = next((ln for n in names for ln in lines if _mentions(ln, n)), None)
+                known = any(n in have for n in names)
+                if known and ev:
                     status = "matched"
-                elif skill in have or _mentions(state["resume"], skill):
+                elif known or _mentions(state["resume"], skill):
                     status = "listed"
                 else:
                     status = "missing"

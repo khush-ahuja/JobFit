@@ -60,6 +60,10 @@ SKILLS: dict[str, list[str]] = {
     "Redis": ["redis"],
 }
 
+# Working with any of these is working with LLMs, even if the resume never says "LLM".
+# Used only when matching requirements; the rewrite guard still needs the literal word.
+IMPLIED_BY = {"LLMs": ["RAG", "LangChain", "LangGraph", "LlamaIndex", "Prompt Engineering"]}
+
 _ALIAS_TO_SKILL = {a: s for s, aliases in SKILLS.items() for a in aliases + [s.lower()]}
 # Longest aliases first so "computer vision" wins over "cv", "langgraph" over "graph", etc.
 _PATTERN = re.compile(
