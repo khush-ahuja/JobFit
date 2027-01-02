@@ -88,3 +88,17 @@ def test_rewrites_that_change_almost_nothing_are_dropped(resume, jd):
     ]), resume, jd)
     assert [x["improved"] for x in r["suggestions"]["rewrites"]] == [better]
     assert r["suggestions"]["unchanged"] == 2 and r["rejected"] == []
+
+
+def test_rag_work_is_evidence_of_llm_work(resume, jd):
+    r = run(ScriptedLLM(), resume, jd)
+    assert "llm" not in resume.lower()                       # the resume never says it
+    assert _req(r, "LLMs")["status"] == "matched" and "RAG pipeline" in _req(r, "LLMs")["evidence"]
+    assert _req(r, "LangGraph")["status"] == "missing"       # implication runs one way only
+
+
+def test_guard_still_needs_the_literal_word():
+    from jobfit.guard import fabrications
+
+    line = "Built a RAG pipeline over support articles"
+    assert fabrications(line, "Built a RAG pipeline with LLMs over support articles", line)
